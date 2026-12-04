@@ -372,8 +372,28 @@ public:
     //     return order;
     // Stub returns {}, so phase 6 FAILs.
     std::vector<std::string> dfsOrder(const std::string& start) const {
-        (void)start;
-        return {};   // TODO Friday — DFS visit order over the Stack, each room once
+        std::vector<std::string> order; // rooms in visit order
+        if (!hasRoom(start)) return order; // unknown starting room which gives empty walk
+
+        Stack<std::string> frontier; // main swap bfs order
+        std::unordered_set<std::string> visited; // keep track of where we've been
+        frontier.push(start); // put the start on the pile
+
+        while (!frontier.empty()){
+            // peek at the newest room on the pile
+            const::std::string here = frontier.top();
+            frontier.pop();
+            if (visited.count(here)) continue; // already visited this room, so skip it
+            visited.insert(here); // first time we've popped it, mark it down
+            order.push_back(here); // record this room
+            for (const std::string& next : neighbors(here)){
+                if (!visited.count(next)){
+                    frontier.push(next);
+                }
+            }
+        }
+
+        return order; // gives us the dfs pathway
     }
 
 private:
